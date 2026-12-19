@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe Web</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+        h1 {
+            color: #333;
+        }
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px);
+            gap: 10px;
+            background-color: #333;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .cell {
+            width: 100px;
+            height: 100px;
+            background-color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .cell:hover {
+            background-color: #e0e0e0;
+        }
+        .status {
+            margin-top: 20px;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .reset-btn {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        .reset-btn:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>Tic-Tac-Toe</h1>
+    <div class="board" id="board">
+        <div class="cell" data-index="0"></div>
+        <div class="cell" data-index="1"></div>
+        <div class="cell" data-index="2"></div>
+        <div class="cell" data-index="3"></div>
+        <div class="cell" data-index="4"></div>
+        <div class="cell" data-index="5"></div>
+        <div class="cell" data-index="6"></div>
+        <div class="cell" data-index="7"></div>
+        <div class="cell" data-index="8"></div>
+    </div>
+    <div class="status" id="status">Loading...</div>
+    <label for="mode-select">Game Mode:</label>
+    <select id="mode-select">
+        <option value="pvp">Player vs Player</option>
+        <option value="pvb">Player vs Bot</option>
+    </select>
+    
+    <button class="reset-btn" onclick="resetGame()">Reset Game</button>
+
+    <script>
+        async function updateUI() {
+            const response = await fetch('/api/status');
+            const data = await response.json();
+            
+            const status = document.getElementById('status');
+            const cells = document.querySelectorAll('.cell');
+            
+            data.board.forEach((val, index) => {
+                cells[index].textContent = val;
+            });
+
+            if (data.winner) {
+                status.textContent = data.winner === "Draw" ? "It's a Draw!" : `Player ${data.winner} Wins!`;
+            } else {
+                status.textContent = `Current Player: ${data.current_player}`;
+            }
+        }
+
+        async function makeMove(index) {
+            await fetch('/api/move', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ move: index })
+            });
+            updateUI();
+        }
+
+        async function resetGame() {
+            const mode = document.getElementById('mode-select').value;
+            await fetch('/api/reset', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mode: mode })
+            });
+            updateUI();
+        }
+
+        document.querySelectorAll('.cell').forEach(cell => {
+            cell.addEventListener('click', () => {
+                const index = cell.getAttribute('data-index');
+                makeMove(parseInt(index));
+            });
+        });
+
+        // Initial update
+        updateUI();
+    </script>
+</body>
+</html>
