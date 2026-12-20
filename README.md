@@ -4,8 +4,6 @@ This guide walks you through setting up and running a Python Flask application o
 Prerequisites
 1. Download and install Termux from the Play Store.
 
-2. Ensure you have an active internet connection.
-
 ---
 
 Step-by-Step Instructions
